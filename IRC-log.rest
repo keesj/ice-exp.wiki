@@ -1,0 +1,57 @@
+.. code-block::
+
+        11:17 -!- keesj [~keesj@j77144.upc-j.chello.nl] has joined ##openfpga
+        11:17 -!- Irssi: ##openfpga: Total of 135 nicks [0 ops, 0 halfops, 0 voices, 135 normal]
+        11:17 -!- Irssi: Join to ##openfpga was synced in 0 secs
+        11:17 < keesj> hi
+        11:20 -!- sensille [~arne@dsnsi.rzone.de] has joined ##openfpga
+        11:36 < keesj> I was (shortly) talking on #fpga on the topic of creating my first FPGA based hw design. I really want the minimal setup pretty much https://github.com/tinyfpga/TinyFPGA-A-Series (A1) with about 20 leds
+        11:38 < keesj> I have done small HW projects before (using KiCad)
+        11:45 < rqou> keesj: if you're asking "what should i do next" the usual answer is "look at a reference design/example and then decide which parts you will keep/replace"
+        11:59 < keesj> yes. I will first try to get the design loaded in kicad(5) without errors and start playing around(fixing missing libraries and such) next I might need some advice on the jtag header or similar.
+        11:59 < keesj> I would like to be able to run it from a CR2032 like the https://www.tindie.com/products/MakersBox/smd-challenge/ board
+        12:02 < tnt> keesj: if you're not fixed on the xo2, I'd go with the ice40
+        12:05 < rqou> good luck with a coin cell
+        12:05 < rqou> those tend to be low capacity and high esr
+        12:06 < rqou> also programmable logic tends to have pretty high static power
+        12:06 < rqou> consider a small lipo instead?
+        12:09 < tnt> UL1K 35uA
+        12:09 < keesj> I am kinda afraid e.g. https://www.crowdsupply.com/tinyfpga/tinyfpga-bx is 4 layers (I listened to the podcast here a few weeks ago https://theamphour.com/395-an-interview-with-luke-valenty/  )
+        12:10 < tnt> 2 layer is fine. Believe me, I'm using an upduino right now to run design at 50 MHz ... and you can't possibly make a worse board than that.
+        12:11 < keesj> tnt: based on UL1K?
+        12:11 < tnt> Well on that board it's an UP5k
+        12:11 < gnufan> keesj: UP5K-SG48 is the way to go.. if the 20 leds are a chain of WS2812B or similar smart leds! :-)
+        12:11 < gnufan> ..as there are pretty few IO pins..
+        12:12 < tnt> Ah yeah the UL1k is not available in qfn48.
+        12:13 < tnt> then yeah up5k is your best bet. And there are 39 IOs, you can easily drive 20 leds with that.
+        12:15 < gnufan> ..the UP5K has a core for just 3 IO pins for typical use case of RGB leds with high current.. (and PWM too for "breathing"), don't know if it can drive 20 leds on the other general IO pins
+        12:17 -!- ym [~ym@212.26.249.17] has quit [Quit: Leaving]
+        12:17 < tnt> gnufan: depends on the led :)
+        12:19 < tnt> Those are "high" power 24 mA driver.
+        12:20 < tnt> I can't find any specs for the other pins mak source/sink current.
+        12:21 < keesj> I don't have much fixed (this should be a learning project, have a small FPGA supported by the open toolchain) the current design calls for 20 leds (for a logo) but really anything "cool" would do (ir led, generating an AM signal,usb HID) but I want is small e.g. not as bulky as my previous project https://github.com/keesj/A10-OLinuXino-LIME-5510-Shield
+        12:22 < keesj> I will readup on the different options for the chips and try to find a good application for it.
+        12:24 < tnt> High efficiency leds will be plenty bright at a couple of mA current, so driving them from normal IO would be no issue at all.
+        12:24 < s_frit> keesj: last i checked XO2 didn't have open source toolchain support
+        12:25 < tnt> s_frit: indeed. that's why I proposed ice40 instead :)  downside is you need a spi flash for the config.
+        12:25 < tnt> (well ... they are OTP as well if your design is final)
+        12:26 < s_frit> tnt: my upduino 2.0 arrived today. what are your criticism's of the board design?
+        12:27 < tnt> I haven't looked at the 2.0, I only have the 1.0.
+        12:27 < keesj> yes, xo2 is a bad idea
+        12:28 < sensille> oh, is the upduino a cheap board for ice40? is there also one for the hx8k?
+        12:28 < tnt> But ... basically the layout was horrible. the ground was a _trace_ going all over the board and very thin in some places. The decoupling was nowhere near where it was needed.
+        12:28 < tnt> sensille: no
+        12:28 < tnt> up5k only.
+        12:29 < keesj> UPDuino as in http://gnarlygrey.atspace.cc/development-platform.html ?
+        12:29 < sensille> still searching for a cheap hx8k...
+        12:30 < s_frit> keesj: i think the tinyfpga Bx used a BGA part, whereas the ice40UP is available in 0.5mm QFN48 package (and i think the ice40UltraPluse support was added to icestorm after tinyfpga B was designed, maybe?)
+        12:30 < s_frit> keesj: yes that page. there is an upduino 1.0 and 2.0 board there
+        12:32 < keesj> thats looks like a nice starting point (I will want to use KiCad) but looks good
+        12:33 < s_frit> i am planning to do an ICE40UP board with KiCad too, but I have no experience with KiCad or making SMT boards, so I'd be interested to follow your progress if you make it public
+        12:34 < s_frit> there is a part definition for the ICE40UP in the standard KiCad 5 install, by the way
+        12:34 < TAL> marcan: i found an old chat history about it, there is a discussion at http://forum.lddb.com/viewtopic.php?f=32&t=2671 and if you want a sample https://mega.nz/#!EQtwVJxC!Mlx5rzTZ-aGg_-kYmWXZSEqq3XdYMhtUQDsEkIJQMgM
+        12:35 < tnt> s_frit: the layout of the 2.0 doesn't seem all that much better.
+        12:36 < tnt> https://imgur.com/a/ziOVHSi
+        12:36 < tnt> Highlighted is the ground path ...
+        12:36 < s_frit> keesj: here's another ICE40UP board design i found, fyi: http://ebrombaugh.studionebula.com/embedded/icehat/index.html
+        12:38 < s_frit> tnt: so for a 2-layer board, what would you prefer to see? bottom dedicated to ground plane?
