@@ -13,3 +13,5 @@ http://www.clifford.at/icestorm/
 https://nl.mouser.com/ProductDetail/Lattice/ICE40UP5K-SG48ITR?qs=sGAEpiMZZMvoScKlWpK8TCvSph9JoUpPLkyGZ0OTpoE%3d
 
 https://github.com/brainsmoke/svgconvert
+
+https://www.adafruit.com/product/1378
